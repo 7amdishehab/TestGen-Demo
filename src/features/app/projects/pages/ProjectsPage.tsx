@@ -50,6 +50,7 @@ export function ProjectsPage() {
     } | null>(null)
     const [confirmDelete, setConfirmDelete] = useState<Project | null>(null)
     const [submitted, setSubmitted] = useState(false)
+    const [formResetToken, setFormResetToken] = useState(0)
 
     const showToast = (variant: 'success' | 'error', message: string) => {
         setToast({ variant, message })
@@ -145,6 +146,7 @@ export function ProjectsPage() {
             setForm(emptyForm)
             setEditingProject(null)
             setSubmitted(false)
+            setFormResetToken((current) => current + 1)
         } catch (err) {
             showToast('error', getErrorMessage(err))
         } finally {
@@ -175,6 +177,7 @@ export function ProjectsPage() {
             description: project.description ?? '',
         })
         setSubmitted(false)
+        setFormResetToken((current) => current + 1)
         // Focus name field when entering edit mode
         window.requestAnimationFrame(() => nameInputRef.current?.focus())
     }
@@ -183,6 +186,7 @@ export function ProjectsPage() {
         setEditingProject(null)
         setForm(emptyForm)
         setSubmitted(false)
+        setFormResetToken((current) => current + 1)
         // Auto-focus the name input
         window.requestAnimationFrame(() => nameInputRef.current?.focus())
     }
@@ -234,6 +238,7 @@ export function ProjectsPage() {
                             {editingProject ? 'Edit Project' : 'Create Project'}
                         </h2>
                         <InlineField
+                            key={`project-name-${editingProject?.id ?? 'new'}-${formResetToken}`}
                             ref={nameInputRef}
                             label="Name"
                             placeholder="Project name"
@@ -248,6 +253,7 @@ export function ProjectsPage() {
                             showError={submitted}
                         />
                         <InlineField
+                            key={`project-description-${editingProject?.id ?? 'new'}-${formResetToken}`}
                             label="Description"
                             placeholder="Short description"
                             value={form.description}
@@ -271,6 +277,9 @@ export function ProjectsPage() {
                                         setEditingProject(null)
                                         setForm(emptyForm)
                                         setSubmitted(false)
+                                        setFormResetToken(
+                                            (current) => current + 1
+                                        )
                                     }}
                                 >
                                     Cancel

@@ -110,6 +110,7 @@ export function UploadRequirementsPage() {
     const [confirmDeleteTestCase, setConfirmDeleteTestCase] =
         useState<SavedTestCase | null>(null)
     const [hasSubmitted, setHasSubmitted] = useState(false)
+    const [formResetToken, setFormResetToken] = useState(0)
 
     const showToast = (variant: 'success' | 'error', message: string) => {
         setToast({ variant, message })
@@ -326,6 +327,7 @@ export function UploadRequirementsPage() {
             setForm(emptyForm)
             setEditingRequirement(null)
             setHasSubmitted(false)
+            setFormResetToken((current) => current + 1)
         } catch (err) {
             const message = getErrorMessage(err)
             setError(message)
@@ -366,6 +368,7 @@ export function UploadRequirementsPage() {
         })
         setHasSubmitted(false)
         setError(null)
+        setFormResetToken((current) => current + 1)
     }
 
     async function handleGenerate() {
@@ -572,6 +575,7 @@ export function UploadRequirementsPage() {
                         onSubmit={handleSaveRequirement}
                     >
                         <InlineField
+                            key={`requirement-title-${editingRequirement?.id ?? 'new'}-${formResetToken}`}
                             label="Requirement Title"
                             placeholder="Short requirement title"
                             value={form.title}
@@ -674,6 +678,9 @@ export function UploadRequirementsPage() {
                                             setEditingRequirement(null)
                                             setForm(emptyForm)
                                             setHasSubmitted(false)
+                                            setFormResetToken(
+                                                (current) => current + 1
+                                            )
                                         }}
                                     >
                                         Cancel
