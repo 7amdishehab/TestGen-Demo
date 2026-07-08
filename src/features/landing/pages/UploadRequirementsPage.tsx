@@ -53,19 +53,6 @@ function getPhaseFromProgress(progress: number) {
     return generationPhases[3]
 }
 
-function MetaPill({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="rounded-lg border border-(--landing-border) bg-(--landing-background)/30 px-3 py-2">
-            <div className="text-[10px] tracking-[0.18em] text-(--landing-subtle) uppercase">
-                {label}
-            </div>
-            <div className="mt-1 text-xs font-semibold text-(--landing-text)">
-                {value}
-            </div>
-        </div>
-    )
-}
-
 function testCaseVariant(type: SavedTestCase['type']) {
     if (type === 'positive') return 'success'
     if (type === 'negative') return 'danger'
@@ -911,127 +898,43 @@ export function UploadRequirementsPage() {
                                             <div className="flex flex-col gap-4">
                                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                                     <div className="min-w-0">
-                                                        <div className="flex flex-wrap items-center gap-2">
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
                                                             <h3 className="text-sm font-semibold text-(--landing-text)">
                                                                 {testCase.title}
                                                             </h3>
-                                                            <AppBadge
-                                                                variant="neutral"
-                                                                className="border-cyan-500/25 bg-cyan-500/10 text-cyan-200"
-                                                            >
-                                                                {testCase.testCaseId ??
-                                                                    `TC-${testCase.id}`}
-                                                            </AppBadge>
+                                                            <div className="flex items-center gap-2">
+                                                                <AppBadge
+                                                                    variant={testCaseVariant(
+                                                                        testCase.type
+                                                                    )}
+                                                                    className={
+                                                                        testCase.type ===
+                                                                        'boundary'
+                                                                            ? 'border-orange-500/25 bg-orange-500/10 text-orange-300'
+                                                                            : undefined
+                                                                    }
+                                                                >
+                                                                    {formatTestCaseType(
+                                                                        testCase.type
+                                                                    )}
+                                                                </AppBadge>
+                                                                <button
+                                                                    type="button"
+                                                                    className="inline-flex items-center gap-2 rounded-md border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-200 transition hover:bg-red-500/20 hover:text-white"
+                                                                    onClick={() =>
+                                                                        setConfirmDeleteTestCase(
+                                                                            testCase
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <LuTrash2 size={14} />
+                                                                    Delete
+                                                                </button>
+                                                            </div>
                                                         </div>
-                                                        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-(--landing-muted)">
-                                                            {testCase.description ??
-                                                                'Simulated AI output generated from the selected requirement.'}
-                                                        </p>
-                                                    </div>
-
-                                                    <div className="flex shrink-0 items-center gap-2">
-                                                        <AppBadge
-                                                            variant={testCaseVariant(
-                                                                testCase.type
-                                                            )}
-                                                            className={
-                                                                testCase.type ===
-                                                                'boundary'
-                                                                    ? 'border-orange-500/25 bg-orange-500/10 text-orange-300'
-                                                                    : undefined
-                                                            }
-                                                        >
-                                                            {formatTestCaseType(
-                                                                testCase.type
-                                                            )}
-                                                        </AppBadge>
-                                                        <IconButton
-                                                            icon={
-                                                                <LuTrash2
-                                                                    size={13}
-                                                                />
-                                                            }
-                                                            aria-label={`Delete test case: ${testCase.title}`}
-                                                            className="text-red-400/70 hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-300"
-                                                            onClick={() =>
-                                                                setConfirmDeleteTestCase(
-                                                                    testCase
-                                                                )
-                                                            }
-                                                        />
                                                     </div>
                                                 </div>
 
-                                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                                                    <MetaPill
-                                                        label="Priority"
-                                                        value={
-                                                            testCase.priority ??
-                                                            'Medium'
-                                                        }
-                                                    />
-                                                    <MetaPill
-                                                        label="Severity"
-                                                        value={
-                                                            testCase.severity ??
-                                                            'Medium'
-                                                        }
-                                                    />
-                                                    <MetaPill
-                                                        label="Category"
-                                                        value={
-                                                            testCase.category ??
-                                                            'General'
-                                                        }
-                                                    />
-                                                    <MetaPill
-                                                        label="Module"
-                                                        value={
-                                                            testCase.module ??
-                                                            'General'
-                                                        }
-                                                    />
-                                                    <MetaPill
-                                                        label="Test Type"
-                                                        value={
-                                                            testCase.testType ??
-                                                            'Functional'
-                                                        }
-                                                    />
-                                                    <MetaPill
-                                                        label="Status"
-                                                        value={
-                                                            testCase.status ??
-                                                            'Ready'
-                                                        }
-                                                    />
-                                                </div>
-
-                                                {testCase.preconditions
-                                                    ?.length ? (
-                                                    <div className="rounded-xl border border-(--landing-border) bg-(--landing-background)/25 p-4">
-                                                        <p className="text-[11px] tracking-[0.16em] text-(--landing-subtle) uppercase">
-                                                            Preconditions
-                                                        </p>
-                                                        <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-(--landing-muted)">
-                                                            {testCase.preconditions.map(
-                                                                (item) => (
-                                                                    <li
-                                                                        key={`${testCase.id}-${item}`}
-                                                                        className="flex items-start gap-2"
-                                                                    >
-                                                                        <span className="mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-(--landing-primary)" />
-                                                                        <span>
-                                                                            {
-                                                                                item
-                                                                            }
-                                                                        </span>
-                                                                    </li>
-                                                                )
-                                                            )}
-                                                        </ul>
-                                                    </div>
-                                                ) : null}
                                             </div>
                                             <ol className="mt-4 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-(--landing-muted)">
                                                 {testCase.steps.map(
